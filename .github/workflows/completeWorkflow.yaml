@@ -1,0 +1,100 @@
+name: Pipeline Completa CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-sonar:
+    name: Build, Testes e SonarQube
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fazer checkout do código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: maven
+
+      - name: Verificar dependências
+        run: mvn -B dependency:resolve
+
+      - name: Compilar Projeto
+        run: mvn -B clean compile
+
+      - name: Correr Testes Unitários
+        run: mvn -B test
+
+      - name: Análise SonarQube Cloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }} -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+
+  docker-publish:
+    name: Construir e Publicar Imagem Docker
+    needs: build-test-sonar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fazer checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build e Push da Imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
+
+  docs-update:
+    name: Atualizar Documentação (GitHub Pages)
+    needs: build-test-sonar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fazer checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: maven
+
+      - name: Gerar Site e Javadoc
+        run: |
+          mvn -B site
+          mvn -B javadoc:javadoc
+
+      - name: Copiar documentação para a pasta docs
+        run: |
+          mkdir -p docs/apidocs docs/site
+          cp -R target/site/apidocs/. docs/apidocs/ || true
+          cp -R target/site/. docs/site/
+
+      - name: Commit e Push das atualizações da documentação
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: atualização automática do site e javadoc [skip ci]"
+            git push
+          fi
