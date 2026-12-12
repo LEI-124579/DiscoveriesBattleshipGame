@@ -61,9 +61,11 @@ Caso o jogador não realize os três tiros no tempo respetivo, passa automaticam
 - **Docker Hub:** https://hub.docker.com/r/jarsa3/battleship-game
 - **Pull:** `docker pull jarsa3/battleship-game:latest`
 - **Run:** `docker run -it --rm jarsa3/battleship-game:latest`
-- **Nota:** a aplicação é de consola; termina com `Ctrl+C`.
+- **Nota:** a aplicação corre no terminal; termina com `Ctrl+C`.
 
 ## CI/CD
 
-O workflow em `.github/workflows/docker-publish.yml` reconstrói e publica
-a imagem no Docker Hub a cada `push` para `main` ou tag `v*.*.*`.
+O workflow em `.github/workflows/docker-publish.yml` é accionado **manualmente**
+(Actions → Build and Push Docker Image → Run workflow). Reconstrói a imagem
+a partir do `Dockerfile` e publica-a no Docker Hub.
+
