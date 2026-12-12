@@ -55,3 +55,15 @@ Caso o jogador não realize os três tiros no tempo respetivo, passa automaticam
 - **Indicar que uma user story foi implementada:** no menu **Issues**, seleccionar a user story escolhida anteriormente foi implementada e fechá-la através da opção **Close issue**. Como boa prática, é recomendável redigir primeiro um comentário breve que indique que a funcionalidade foi implementada, por exemplo, *"Funcionalidade implementada."*, e, de seguida, fechar o issue através de **Close with comment**. O botão é o mesmo, o texto no mesmo é que muda, caso exista ou não um comentário.
 
 - **Indicar que o Product Owner desistiu de uma user story:** adicionar ao issue uma label que indique que a user story deixou de ser necessária, por exemplo, **`status: WONTFIX`**, e fechar o issue. É também recomendável adicionar um comentário a explicar que a user story foi abandonada por decisão do Product Owner e, sempre que possível, indicar o motivo dessa decisão.
+
+## Imagem Docker
+
+- **Docker Hub:** https://hub.docker.com/r/jarsa3/battleship-game
+- **Pull:** `docker pull jarsa3/battleship-game:latest`
+- **Run:** `docker run -it --rm jarsa3/battleship-game:latest`
+- **Nota:** a aplicação é de consola; termina com `Ctrl+C`.
+
+## CI/CD
+
+O workflow em `.github/workflows/docker-publish.yml` reconstrói e publica
+a imagem no Docker Hub a cada `push` para `main` ou tag `v*.*.*`.
